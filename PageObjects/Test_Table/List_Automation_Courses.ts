@@ -26,6 +26,10 @@ export class List_Automation_Courses
     private readonly Python_course_name2:Locator
     private readonly Python_enroll_column1:Locator
     private readonly Python_enroll_column2:Locator
+    private readonly Beginner_level:Locator
+    private readonly Intermediate_level:Locator
+    private readonly Advanced_level:Locator
+    private readonly No_matching_courses_message:Locator
 
     
     constructor(page:Page)
@@ -54,8 +58,11 @@ export class List_Automation_Courses
         this.Python_course_name2 = page.locator("//td[normalize-space()='Selenium with Python']")
         this.Python_enroll_column1 = page.locator("//td[normalize-space()='1365']")
         this.Python_enroll_column2 = page.locator("//td[normalize-space()='10705']")
+        this.Beginner_level = page.locator("//input[@value='Beginner']")
+        this.Intermediate_level = page.locator("//input[@value='Intermediate']")
+        this.Advanced_level = page.locator("//input[@value='Advanced']")
+        this.No_matching_courses_message = page.locator("//div[@id='noData']")
         
-
     }
 
     async List_all_courses_all_levels(sort_value:string)
@@ -82,6 +89,39 @@ export class List_Automation_Courses
         await this.Python_radio_button.click()
         await this.Sort_by_id.selectOption(sort_value)
 
+    }
+
+    async List_python_courses_sorted_by_ID_for_beginner_course_level(sort_value:string)
+    {
+        await this.Practice_menu.click()
+        await this.Test_Table_Page_option.click();
+        await this.Python_radio_button.click()
+        await this.Beginner_level.check()
+        await this.Intermediate_level.uncheck()
+        await this.Advanced_level.uncheck()
+        await this.Sort_by_id.selectOption(sort_value)
+    }
+
+    async List_python_courses_sorted_by_ID_for_intermediate_course_level(sort_value:string)
+    {
+        await this.Practice_menu.click()
+        await this.Test_Table_Page_option.click();
+        await this.Python_radio_button.click()
+        await this.Beginner_level.uncheck()
+        await this.Intermediate_level.check()
+        await this.Advanced_level.uncheck()
+        await this.Sort_by_id.selectOption(sort_value)
+    }
+
+    async List_python_courses_sorted_by_ID_for_advanced_course_level(sort_value:string)
+    {
+        await this.Practice_menu.click()
+        await this.Test_Table_Page_option.click();
+        await this.Python_radio_button.click()
+        await this.Beginner_level.uncheck()
+        await this.Intermediate_level.uncheck()
+        await this.Advanced_level.check()
+        await this.Sort_by_id.selectOption(sort_value)
     }
 
     // ALL COURSES VERIFICATION
@@ -168,6 +208,11 @@ export class List_Automation_Courses
     {
         await expect(this.Python_enroll_column1).toHaveText("1365")
         await expect(this.Python_enroll_column2).toHaveText("10705")
+    }
+
+    async Verify_the_courses_are_sorted_by_ID_for_intermediate_advanced_level_courses()
+    {
+        await expect(this.No_matching_courses_message).toHaveText("No matching courses.")
     }
 
 }
