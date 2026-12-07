@@ -47,7 +47,7 @@ test('Verify all Python courses in all levels sorted by Level are listed',async(
     await get_url.GetURL()
     await list_courses.List_python_courses_in_all_levels("col_level")
     await page.waitForTimeout(waiting_time)
-    await list_courses.Verify_the_courses_are_sorted_by_Python_Level_only()
+    await list_courses.Verify_the_courses_are_sorted_by_Python_Level_only("Beginner","Beginner")
 })
 
 test('Verify all Python courses in all levels sorted by Enrollments are listed',async({page})=>
@@ -72,7 +72,7 @@ test('Verify all Python courses sorted by Id with beginner level are displayed',
     await get_url.GetURL()
     await list_courses.List_python_courses_sorted_by_ID_for_beginner_course_level("col_id")
     await page.waitForTimeout(waiting_time)
-    await list_courses.Verify_the_courses_are_sorted_by_Python_Level_only()
+    await list_courses.Verify_the_courses_are_sorted_by_Python_Level_only("Beginner","Beginner")
 })
 
 test('Verify all Python courses sorted by Id with Intermediate level are displayed',async({page})=>

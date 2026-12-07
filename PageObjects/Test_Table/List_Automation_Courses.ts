@@ -30,6 +30,8 @@ export class List_Automation_Courses
     private readonly Intermediate_level:Locator
     private readonly Advanced_level:Locator
     private readonly No_matching_courses_message:Locator
+    private readonly Java_first_id_value:Locator
+    private readonly Java_Course_name:Locator
 
     
     constructor(page:Page)
@@ -65,6 +67,8 @@ export class List_Automation_Courses
         
     }
 
+    //LIST AL COURSES
+
     async List_all_courses_all_levels(sort_value:string)
     {
         await this.Practice_menu.click();
@@ -72,6 +76,8 @@ export class List_Automation_Courses
         await this.Sort_by_id.selectOption(sort_value)
 
     }
+    
+    //LIST JAVA COURSES
 
     async List_java_courses_in_all_levels(sort_value:string)
     {
@@ -81,6 +87,43 @@ export class List_Automation_Courses
         await this.Sort_by_id.selectOption(sort_value)
 
     }
+
+    async List_java_courses_sorted_by_ID_for_beginner_course_level(sort_value:string)
+    {
+        await this.Practice_menu.click()
+        await this.Test_Table_Page_option.click();
+        await this.Java_radio_button.click()
+        await this.Beginner_level.check()
+        await this.Intermediate_level.uncheck()
+        await this.Advanced_level.uncheck()
+        await this.Sort_by_id.selectOption(sort_value)
+    }
+
+    async List_java_courses_sorted_by_ID_for_intermediate_course_level(sort_value:string)
+    {
+        await this.Practice_menu.click()
+        await this.Test_Table_Page_option.click();
+        await this.Java_radio_button.click()
+        await this.Beginner_level.uncheck()
+        await this.Intermediate_level.check()
+        await this.Advanced_level.uncheck()
+        await this.Sort_by_id.selectOption(sort_value)
+    }
+
+    async List_java_courses_sorted_by_ID_for_advanced_course_level(sort_value:string)
+    {
+        await this.Practice_menu.click()
+        await this.Test_Table_Page_option.click();
+        await this.Java_radio_button.click()
+        await this.Beginner_level.uncheck()
+        await this.Intermediate_level.uncheck()
+        await this.Advanced_level.check()
+        await this.Sort_by_id.selectOption(sort_value)
+    }
+
+
+
+    //LIST PYTHON COURSES
 
     async List_python_courses_in_all_levels(sort_value:string)
     {
@@ -151,7 +194,7 @@ export class List_Automation_Courses
         await expect(this.First_enrollment_value).toHaveText("1365")
     }
 
-
+  
     // JAVA COURSES VERIFICATION
 
     async Verify_the_courses_are_sorted_by_Java_course_name()
@@ -166,10 +209,10 @@ export class List_Automation_Courses
         await expect(this.Language_value2).toHaveText("Java")
     }
     
-    async Verify_the_courses_are_sorted_by_Java_Level_only()
+    async Verify_the_courses_are_sorted_by_Java_Level_only(level:string)
     {
-        await expect(this.Level_column1).toHaveText("Advanced")
-        await expect(this.Level_column2).toHaveText("Advanced")
+        await expect(this.Level_column1).toHaveText(level)
+        await expect(this.Level_column2).toHaveText(level)
     }
 
     async Verify_the_courses_are_sorted_by_Java_Enrollments_only()
@@ -178,6 +221,7 @@ export class List_Automation_Courses
         await expect(this.Java_enroll_value2).toHaveText("2667")
     }
 
+ 
     //PYTHON COURSES VERIFICATION
 
     async Verify_the_courses_are_sorted_by_Python_ID()
@@ -198,10 +242,10 @@ export class List_Automation_Courses
         await expect(this.Language_value2).toHaveText("Python")
     }
     
-    async Verify_the_courses_are_sorted_by_Python_Level_only()
+    async Verify_the_courses_are_sorted_by_Python_Level_only(level1:string, level2:string)
     {
-        await expect(this.Level_column1).toHaveText("Beginner")
-        await expect(this.Level_column2).toHaveText("Beginner")
+        await expect(this.Level_column1).toHaveText(level1)
+        await expect(this.Level_column2).toHaveText(level2)
     }
 
     async Verify_the_courses_are_sorted_by_Python_Enrollments_only()
