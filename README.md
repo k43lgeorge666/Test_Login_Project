@@ -1,6 +1,14 @@
 # Test Login Project
 
-Proyecto de automatización de pruebas **End-to-End (E2E)** con [Playwright](https://playwright.dev/) y **TypeScript** que valida el formulario de inicio de sesión del sitio de práctica [Practice Test Automation](https://practicetestautomation.com/practice-test-login/).
+Proyecto de automatización de pruebas **End-to-End (E2E)** con [Playwright](https://playwright.dev/) y **TypeScript** sobre el sitio de práctica [Practice Test Automation](https://practicetestautomation.com/).
+
+Cubre tres páginas del sitio:
+
+| Página | Qué se prueba |
+|---|---|
+| [Test Login Page](https://practicetestautomation.com/practice-test-login/) | Inicio de sesión correcto y escenarios negativos |
+| [Test Exceptions](https://practicetestautomation.com/practice-test-exceptions/) | Añadir, editar y eliminar elementos de una lista |
+| [Test Table](https://practicetestautomation.com/practice-test-table/) | Filtros (lenguaje y nivel) y ordenación de una tabla de cursos |
 
 El proyecto está organizado con el patrón **Page Object Model (POM)**, que separa la lógica de interacción con la página (localizadores y acciones) de la definición de los casos de prueba.
 
@@ -40,16 +48,26 @@ El proyecto está organizado con el patrón **Page Object Model (POM)**, que sep
 test_login_project/
 ├── .github/
 │   └── workflows/
-│       └── playwright.yml        # Pipeline de CI en GitHub Actions
+│       └── playwright.yml                 # Pipeline de CI en GitHub Actions
 ├── PageObjects/
 │   ├── Login/
-│   │   └── LoginPage.ts          # Localizadores, acciones y validaciones del login
-│   └── URL_Page.ts               # Navegación a la página de login
+│   │   └── LoginPage.ts                   # Página "Test Login Page"
+│   ├── Test_Exceptions/
+│   │   └── List_items_Page.ts             # Página "Test Exceptions" (lista de elementos)
+│   ├── Test_Table/
+│   │   └── List_Automation_Courses.ts     # Página "Test Table" (tabla de cursos)
+│   └── URL_Page.ts                        # Navegación a la página de inicio del sitio
 ├── tests/
-│   └── LoginUser/
-│       └── UserLogin.spec.ts     # Casos de prueba del login
-├── playwright.config.ts          # Configuración de Playwright
-├── package.json                  # Dependencias del proyecto
+│   ├── LoginUser/
+│   │   └── UserLogin.spec.ts              # 6 pruebas de login
+│   ├── List_Items/
+│   │   └── Add_Items.spec.ts              # 3 pruebas de la lista de elementos
+│   └── Test_Table/
+│       ├── List_Courses.spec.ts           # 8 pruebas: cursos de cualquier lenguaje
+│       ├── List_Java_Courses.spec.ts      # 8 pruebas: cursos de Java
+│       └── List_Python_Courses.spec.ts    # 8 pruebas: cursos de Python
+├── playwright.config.ts                   # Configuración de Playwright
+├── package.json                           # Dependencias del proyecto
 └── .gitignore
 ```
 
@@ -90,11 +108,15 @@ npx playwright install chromium
 # Ejecutar todas las pruebas
 npx playwright test
 
-# Ejecutar solo las pruebas de login
+# Ejecutar las pruebas de una carpeta o archivo
 npx playwright test tests/LoginUser
+npx playwright test tests/Test_Table/List_Java_Courses.spec.ts
 
 # Ejecutar una prueba concreta por su nombre
-npx playwright test -g "Login User Successful"
+npx playwright test -g "Verify Login User Successful"
+
+# Listar todas las pruebas sin ejecutarlas
+npx playwright test --list
 
 # Ejecutar en modo UI interactivo (útil para depurar)
 npx playwright test --ui
@@ -122,45 +144,78 @@ npx playwright show-report
 
 ## Casos de prueba
 
-Archivo: [`tests/LoginUser/UserLogin.spec.ts`](tests/LoginUser/UserLogin.spec.ts)
+El proyecto tiene **33 casos de prueba** en 5 archivos. Todas las pruebas empiezan en la página de inicio (`URL_Page.GetURL()`) y llegan a la página que prueban mediante el menú **Practice**.
 
-Datos utilizados:
-
-| Constante | Valor | Descripción |
+| Archivo | Página | Pruebas |
 |---|---|---|
-| `username` | `student` | Usuario válido |
-| `password` | `Password123` | Contraseña válida |
-| `wrong_user` | `admin1` | Usuario inválido |
-| `wrong_passwd` | `pass` | Contraseña inválida |
-| `success_url` | `https://practicetestautomation.com/logged-in-successfully/` | URL esperada tras un login correcto |
-| `waiting_time` | `5000` | Pausa en milisegundos entre pasos |
+| `tests/LoginUser/UserLogin.spec.ts` | Test Login Page | 6 |
+| `tests/List_Items/Add_Items.spec.ts` | Test Exceptions | 3 |
+| `tests/Test_Table/List_Courses.spec.ts` | Test Table | 8 |
+| `tests/Test_Table/List_Java_Courses.spec.ts` | Test Table | 8 |
+| `tests/Test_Table/List_Python_Courses.spec.ts` | Test Table | 8 |
+| **Total** | | **33** |
 
-### 1. Login User Successful
+### Login — [`tests/LoginUser/UserLogin.spec.ts`](tests/LoginUser/UserLogin.spec.ts)
 
-Verifica que un usuario con credenciales válidas pueda iniciar sesión.
+Credenciales válidas: `student` / `Password123`. Credenciales inválidas: `admin1` (usuario) y `pass` (contraseña).
 
-1. Abrir la página de login.
-2. Ingresar `student` / `Password123` y pulsar **Submit**.
-3. Validar que la URL sea exactamente `https://practicetestautomation.com/logged-in-successfully/` (validación en el test).
-4. Validar que la URL contenga `logged-in-successfully` y que se muestre el mensaje *"Congratulations student. You successfully logged in!"* (validación en el Page Object).
+| # | Prueba | Datos | Resultado esperado |
+|---|---|---|---|
+| 1 | Verify Login User Successful | `student` / `Password123` | URL `.../logged-in-successfully/` y mensaje *"Congratulations student. You successfully logged in!"* |
+| 2 | Verify login user fails with an incorrect username | `admin1` / `Password123` | Error *"Your username is invalid!"* |
+| 3 | Verify login user fails with an incorrect password | `student` / `pass` | Error *"Your password is invalid!"* |
+| 4 | Verify login user fails with username in blank | *(vacío)* / `pass` | Error *"Your username is invalid!"* |
+| 5 | Verify login user fails with password in blank | `student` / *(vacío)* | Error *"Your password is invalid!"* |
+| 6 | Verify login user fails with credentials in blank | *(vacío)* / *(vacío)* | Error *"Your username is invalid!"* |
 
-> La URL se valida dos veces con fines de ejemplo: una con la URL exacta en el test y otra con una expresión regular dentro de `LoginPage`.
+> En la prueba 1 la URL se valida dos veces con fines de ejemplo: una con la URL exacta en el test y otra con una expresión regular dentro de `LoginPage`.
 
-### 2. Provide incorrect username
+### Lista de elementos — [`tests/List_Items/Add_Items.spec.ts`](tests/List_Items/Add_Items.spec.ts)
 
-Verifica el mensaje de error al usar un usuario inexistente.
+| # | Prueba | Pasos | Resultado esperado |
+|---|---|---|---|
+| 7 | Verify a new item is added to the list | Añadir la fila 2 con "Hamburguer" y guardar | Mensaje *"Row 2 was saved"* |
+| 8 | Verify an existed item is edited | Añadir "Hamburguer", editarlo a "Roast Beef" y guardar | Mensaje *"Row 2 was saved"* |
+| 9 | Verify an item is removed from the list | Añadir la fila 2 y eliminarla | Mensaje *"Row 2 was removed"* |
 
-1. Abrir la página de login.
-2. Ingresar `admin1` / `Password123` y pulsar **Submit**.
-3. Validar que el mensaje de error sea visible y su texto sea *"Your username is invalid!"*.
+### Tabla de cursos: cualquier lenguaje — [`tests/Test_Table/List_Courses.spec.ts`](tests/Test_Table/List_Courses.spec.ts)
 
-### 3. Provide incorrect password
+| # | Prueba | Filtros / orden | Resultado esperado |
+|---|---|---|---|
+| 10 | Verify any automation course with any language sorted by ID is listed | Todos, orden por ID | Aparece el ID `1517620` |
+| 11 | Verify any automation course with any language sorted by Course name is listed | Todos, orden por nombre | Aparece "Advanced Selenium" |
+| 12 | Verify any automation course with any language sorted by language is listed | Todos, orden por lenguaje | Aparece el lenguaje "Any" |
+| 13 | Verify any automation course with any language sorted by level is listed | Todos, orden por nivel | Nivel de la primera fila: "Advanced" |
+| 14 | Verify any automation course with any language sorted by enrollment is listed | Todos, orden por inscripciones | Aparece `1365` |
+| 15 | Verify all courses are sorted by ID for any language with beginner level | Any + Beginner, orden por ID | Nivel de la primera fila: "Beginner" |
+| 16 | Verify all courses are sorted by ID for any language with intermediate level | Any + Intermediate, orden por ID | Nivel de la primera fila: "Intermediate" |
+| 17 | Verify all courses are sorted by ID for any language with advanced level | Any + Advanced, orden por ID | Nivel de la primera fila: "Advanced" |
 
-Verifica el mensaje de error al usar una contraseña incorrecta.
+### Tabla de cursos: Java — [`tests/Test_Table/List_Java_Courses.spec.ts`](tests/Test_Table/List_Java_Courses.spec.ts)
 
-1. Abrir la página de login.
-2. Ingresar `student` / `pass` y pulsar **Submit**.
-3. Validar que el mensaje de error sea visible y su texto sea *"Your password is invalid!"*.
+| # | Prueba | Filtros / orden | Resultado esperado |
+|---|---|---|---|
+| 18 | Verify all Java courses in all levels sorted by ID are listed | Java, orden por ID | Aparece el ID `1517620` |
+| 19 | Verify all Java courses in all levels sorted by Course name are listed | Java, orden por nombre | Aparecen "Advanced Selenium" y "Java for Testers" |
+| 20 | Verify all Java courses in all levels sorted by language are listed | Java, orden por lenguaje | Lenguaje de las 2 primeras filas: "Java" |
+| 21 | Verify all Java courses in all levels sorted by Level are listed | Java, orden por nivel | Nivel de la primera fila: "Advanced" |
+| 22 | Verify all Java courses in all levels sorted by Enrollments are listed | Java, orden por inscripciones | Aparecen `2207` y `2667` |
+| 23 | Verify all Java courses sorted by Id with beginner level are displayed | Java + Beginner, orden por ID | Nivel de la primera fila: "Beginner" |
+| 24 | Verify all Java courses sorted by Id with Intermediate level are displayed | Java + Intermediate, orden por ID | Nivel de la primera fila: "Intermediate" |
+| 25 | Verify all Java courses sorted by Id with Advanced level are displayed | Java + Advanced, orden por ID | Nivel de la primera fila: "Advanced" |
+
+### Tabla de cursos: Python — [`tests/Test_Table/List_Python_Courses.spec.ts`](tests/Test_Table/List_Python_Courses.spec.ts)
+
+| # | Prueba | Filtros / orden | Resultado esperado |
+|---|---|---|---|
+| 26 | Verify all Python courses in all levels sorted by ID are listed | Python, orden por ID | Aparecen los IDs `4824578` y `5393658` |
+| 27 | Verify all Python courses in all levels sorted by Course name are listed | Python, orden por nombre | Aparecen "Python for Testers" y "Selenium with Python" |
+| 28 | Verify all Python courses in all levels sorted by language are listed | Python, orden por lenguaje | Lenguaje de las 2 primeras filas: "Python" |
+| 29 | Verify all Python courses in all levels sorted by Level are listed | Python, orden por nivel | Nivel de la primera fila: "Beginner" |
+| 30 | Verify all Python courses in all levels sorted by Enrollments are listed | Python, orden por inscripciones | Aparecen `1365` y `10705` |
+| 31 | Verify all Python courses sorted by Id with beginner level are displayed | Python + Beginner, orden por ID | Nivel de la primera fila: "Beginner" |
+| 32 | Verify all Python courses sorted by Id with Intermediate level are displayed | Python + Intermediate, orden por ID | Mensaje *"No matching courses."* |
+| 33 | Verify all Python courses sorted by Id with Advanced level are displayed | Python + Advanced, orden por ID | Mensaje *"No matching courses."* |
 
 ---
 
@@ -170,7 +225,7 @@ Verifica el mensaje de error al usar una contraseña incorrecta.
 
 | Método | Descripción |
 |---|---|
-| `GetURL()` | Navega a `https://practicetestautomation.com/practice-test-login/` |
+| `GetURL()` | Navega a la página de inicio `https://practicetestautomation.com/` |
 
 ### `LoginPage` — [`PageObjects/Login/LoginPage.ts`](PageObjects/Login/LoginPage.ts)
 
@@ -178,6 +233,8 @@ Verifica el mensaje de error al usar una contraseña incorrecta.
 
 | Propiedad | Selector | Elemento |
 |---|---|---|
+| `Practice_menu` | `#menu-item-20` | Menú **Practice** |
+| `Test_Login_Page_option` | `getByText("Test Login Page")` | Enlace a la página de login |
 | `Username_field` | `#username` | Campo de usuario |
 | `Password_field` | `#password` | Campo de contraseña |
 | `Submit_button` | `#submit` | Botón de envío |
@@ -191,10 +248,55 @@ Verifica el mensaje de error al usar una contraseña incorrecta.
 
 | Método | Descripción |
 |---|---|
-| `Login_User_account(user, passwd)` | Rellena usuario y contraseña y pulsa **Submit** |
+| `Login_User_account(user, passwd)` | Abre **Practice → Test Login Page**, rellena usuario y contraseña y pulsa **Submit** |
 | `Verify_user_success_login()` | Valida que la URL contenga `logged-in-successfully` y que el mensaje de éxito sea visible |
 | `Verify_incorrect_username()` | Valida que el error sea visible con el texto *"Your username is invalid!"* |
 | `Verify_incorrect_password()` | Valida que el error sea visible con el texto *"Your password is invalid!"* |
+
+### `List_items_Page` — [`PageObjects/Test_Exceptions/List_items_Page.ts`](PageObjects/Test_Exceptions/List_items_Page.ts)
+
+| Método | Descripción |
+|---|---|
+| `Add_an_input_field()` | Abre **Practice → Test Exceptions** y pulsa **Add** para crear la fila 2 |
+| `Add_item_to_list(food)` | Escribe el texto en la fila 2 y pulsa **Save** |
+| `Verify_item_added()` | Valida que se muestre *"Row 2 was saved"* |
+| `Verify_item_edited(food)` | Pulsa **Edit** en la fila 2, cambia el texto y pulsa **Save** |
+| `Remove_an_item()` | Pulsa **Remove** |
+| `Verify_item_removed()` | Valida que se muestre *"Row 2 was removed"* |
+
+### `List_Automation_Courses` — [`PageObjects/Test_Table/List_Automation_Courses.ts`](PageObjects/Test_Table/List_Automation_Courses.ts)
+
+Todos los métodos `List_...` abren **Practice → Test Table**, aplican los filtros y eligen el orden en el desplegable `#sortBy`.
+
+**Valores de ordenación** (parámetro `sort_value`)
+
+| Valor | Ordena por |
+|---|---|
+| `col_id` | ID |
+| `col_course` | Course Name |
+| `col_lang` | Language |
+| `col_level` | Level |
+| `col_enroll` | Enrollments |
+
+**Métodos de acción**
+
+| Método | Filtros que aplica |
+|---|---|
+| `List_all_courses_all_levels(sort_value)` | Ninguno (todos los cursos) |
+| `List_all_courses_sorted_by_ID_for_{beginner,intermediate,advanced}_course_level(sort_value)` | Lenguaje **Any** + un solo nivel |
+| `List_java_courses_in_all_levels(sort_value)` | Lenguaje **Java** |
+| `List_java_courses_sorted_by_ID_for_{beginner,intermediate,advanced}_course_level(sort_value)` | Lenguaje **Java** + un solo nivel |
+| `List_python_courses_in_all_levels(sort_value)` | Lenguaje **Python** |
+| `List_python_courses_sorted_by_ID_for_{beginner,intermediate,advanced}_course_level(sort_value)` | Lenguaje **Python** + un solo nivel |
+
+**Métodos de verificación**
+
+| Método | Qué valida |
+|---|---|
+| `Verify_the_courses_are_sorted_by_ID(id)` / `..._Course_name(name)` / `..._Language(lang)` / `..._Enrollment(n)` | Que se muestre la celda con el valor indicado |
+| `Verify_the_courses_are_sorted_by_Level(level)` | El nivel de la primera fila de la tabla |
+| `Verify_the_courses_are_sorted_by_Java_...` / `..._Python_...` (2 valores) | Que se muestren las dos celdas con los valores indicados |
+| `Verify_the_courses_are_sorted_by_ID_for_intermediate_advanced_level_courses(text)` | El mensaje de `#noData` (por ejemplo *"No matching courses."*) |
 
 ---
 
@@ -241,14 +343,17 @@ El pipeline se ejecuta en cada **push** o **pull request** a las ramas `main` o 
 2. Instala Node.js LTS (`actions/setup-node`).
 3. Instala las dependencias con `npm ci`.
 4. Instala los navegadores con `npx playwright install --with-deps`.
-5. Ejecuta las pruebas con `npx playwright test`.
+5. Ejecuta todas las pruebas con `npx playwright test`.
 6. Publica el reporte `playwright-report/` como artifact durante 30 días (aunque las pruebas fallen).
+
+**Ejecución programada (desactivada):** el workflow incluye un `schedule` comentado para ejecutar las pruebas todos los días a las 17:35 hora de Bolivia (`cron: '35 21 * * *'`, en UTC). Para activarlo hay que quitar los comentarios en `main`: GitHub solo usa la programación de la rama por defecto, y las ejecuciones programadas pueden empezar con retraso.
 
 ---
 
 ## Notas y buenas prácticas
 
 - **`await` obligatorio:** todas las llamadas a métodos asíncronos de los Page Objects deben llevar `await`. Si no, las validaciones no hacen fallar la prueba.
-- **Esperas fijas:** las pruebas usan `page.waitForTimeout(5000)` entre pasos para que la ejecución sea fácil de seguir visualmente. No son necesarias, porque Playwright espera automáticamente a que los elementos estén listos. Si se eliminan, cada prueba tarda unos 10 segundos menos.
+- **Esperas fijas:** las pruebas usan `page.waitForTimeout(...)` entre pasos (5 s en login y lista, 1 s en la tabla) para que la ejecución sea fácil de seguir visualmente. No son necesarias, porque Playwright espera automáticamente a que los elementos estén listos.
+- **Validación del orden de la tabla:** varias verificaciones de la tabla buscan una celda con un valor concreto en cualquier posición, por lo que confirman que el curso se muestra, pero no que la tabla esté ordenada. Para validar el orden habría que comparar los valores de las filas visibles.
 - **Validaciones en el Page Object:** la práctica recomendada es centralizar las validaciones en los Page Objects para reutilizarlas y mantenerlas en un solo lugar.
 - **Credenciales:** las credenciales son públicas, pertenecen al sitio de práctica y no son datos sensibles.

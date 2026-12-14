@@ -23,7 +23,7 @@ test('Verify all Python courses in all levels sorted by Course name are listed',
     const list_courses = new List_Automation_Courses(page)
 
     await get_url.GetURL()
-    await list_courses.List_java_courses_in_all_levels("col_course")
+    await list_courses.List_python_courses_in_all_levels("col_course")
     await page.waitForTimeout(waiting_time)
     await list_courses.Verify_the_courses_are_sorted_by_Python_course_name("Python for Testers","Selenium with Python")
 })
