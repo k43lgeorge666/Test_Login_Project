@@ -15,8 +15,6 @@ export class List_Automation_Courses
     private readonly Language_value2:Locator
     private readonly Java_course_name1:Locator
     private readonly Java_course_name2:Locator
-    private readonly Level_column1:Locator
-    private readonly Level_column2:Locator
     private readonly Java_enroll_value1:Locator
     private readonly Java_enroll_value2:Locator
     private readonly Python_radio_button:Locator
@@ -30,9 +28,7 @@ export class List_Automation_Courses
     private readonly Intermediate_level:Locator
     private readonly Advanced_level:Locator
     private readonly No_matching_courses_message:Locator
-    private readonly Java_first_id_value:Locator
-    private readonly Java_Course_name:Locator
-
+    private readonly Any_course_radio_button:Locator
     
     constructor(page:Page)
     {
@@ -49,8 +45,6 @@ export class List_Automation_Courses
         this.Language_value2 = page.locator("//tbody/tr[2]/td[3]")
         this.Java_course_name1 = page.locator("//td[normalize-space()='Advanced Selenium']")
         this.Java_course_name2 = page.locator("//td[normalize-space()='Java for Testers']")
-        this.Level_column1 = page.locator("//tbody/tr[1]/td[4]")
-        this.Level_column2 = page.locator("//tbody/tr[2]/td[4]")
         this.Java_enroll_value1 = page.locator("//td[normalize-space()='2207']")
         this.Java_enroll_value2 = page.locator("//td[normalize-space()='2667']")
         this.Python_radio_button = page.locator("//input[@value='Python']")
@@ -64,6 +58,7 @@ export class List_Automation_Courses
         this.Intermediate_level = page.locator("//input[@value='Intermediate']")
         this.Advanced_level = page.locator("//input[@value='Advanced']")
         this.No_matching_courses_message = page.locator("//div[@id='noData']")
+        this.Any_course_radio_button = page.locator("//input[@value='Any']")
         
     }
 
@@ -75,6 +70,39 @@ export class List_Automation_Courses
         await this.Test_Table_Page_option.click();
         await this.Sort_by_id.selectOption(sort_value)
 
+    }
+
+    async List_all_courses_sorted_by_ID_for_beginner_course_level(sort_value:string)
+    {
+        await this.Practice_menu.click()
+        await this.Test_Table_Page_option.click();
+        await this.Any_course_radio_button.click();
+        await this.Beginner_level.check()
+        await this.Intermediate_level.uncheck()
+        await this.Advanced_level.uncheck()
+        await this.Sort_by_id.selectOption(sort_value)
+    }
+
+    async List_all_courses_sorted_by_ID_for_intermediate_course_level(sort_value:string)
+    {
+        await this.Practice_menu.click()
+        await this.Test_Table_Page_option.click();
+        await this.Any_course_radio_button.click();
+        await this.Beginner_level.uncheck()
+        await this.Intermediate_level.check()
+        await this.Advanced_level.uncheck()
+        await this.Sort_by_id.selectOption(sort_value)
+    }
+
+    async List_all_courses_sorted_by_ID_for_advanced_course_level(sort_value:string)
+    {
+        await this.Practice_menu.click()
+        await this.Test_Table_Page_option.click();
+        await this.Any_course_radio_button.click();
+        await this.Beginner_level.uncheck()
+        await this.Intermediate_level.uncheck()
+        await this.Advanced_level.check()
+        await this.Sort_by_id.selectOption(sort_value)
     }
     
     //LIST JAVA COURSES
@@ -169,94 +197,82 @@ export class List_Automation_Courses
 
     // ALL COURSES VERIFICATION
 
-    async Verify_the_courses_are_sorted_by_ID()
+    async Verify_the_courses_are_sorted_by_ID(id:string)
     {
-        await expect(this.First_id_value).toHaveText("1517620")
+        await expect(this.First_id_value).toHaveText(id)
     }
 
-    async Verify_the_courses_are_sorted_by_Course_name()
+    async Verify_the_courses_are_sorted_by_Course_name(course_name:string)
     {
-        await expect(this.First_course_value).toHaveText("Advanced Selenium")
+        await expect(this.First_course_value).toHaveText(course_name)
     }
 
-    async Verify_the_courses_are_sorted_by_Language()
+    async Verify_the_courses_are_sorted_by_Language(language_name:string)
     {
-        await expect(this.First_language_value).toHaveText("Any")
+        await expect(this.First_language_value).toHaveText(language_name)
     }
 
-    async Verify_the_courses_are_sorted_by_Level()
+    async Verify_the_courses_are_sorted_by_Level(level:string)
     {
-        await expect(this.First_level_value).toHaveText("Advanced")
+        await expect(this.First_level_value).toHaveText(level)
     }
 
-    async Verify_the_courses_are_sorted_by_Enrollment()
+    async Verify_the_courses_are_sorted_by_Enrollment(enrollment:string)
     {
-        await expect(this.First_enrollment_value).toHaveText("1365")
+        await expect(this.First_enrollment_value).toHaveText(enrollment)
     }
 
   
     // JAVA COURSES VERIFICATION
 
-    async Verify_the_courses_are_sorted_by_Java_course_name()
+    async Verify_the_courses_are_sorted_by_Java_course_name(course1:string, course2:string)
     {
-        await expect(this.Java_course_name1).toHaveText("Advanced Selenium")
-        await expect(this.Java_course_name2).toHaveText("Java for Testers")
+        await expect(this.Java_course_name1).toHaveText(course1)
+        await expect(this.Java_course_name2).toHaveText(course2)
     }
 
-    async Verify_the_courses_are_sorted_by_Java_Language_only()
+    async Verify_the_courses_are_sorted_by_Java_Language_only(lan1:string, lan2:string)
     {
-        await expect(this.Language_value1).toHaveText("Java")
-        await expect(this.Language_value2).toHaveText("Java")
-    }
-    
-    async Verify_the_courses_are_sorted_by_Java_Level_only(level:string)
-    {
-        await expect(this.Level_column1).toHaveText(level)
-        await expect(this.Level_column2).toHaveText(level)
+        await expect(this.Language_value1).toHaveText(lan1)
+        await expect(this.Language_value2).toHaveText(lan2)
     }
 
-    async Verify_the_courses_are_sorted_by_Java_Enrollments_only()
+    async Verify_the_courses_are_sorted_by_Java_Enrollments_only(enroll1:string, enroll2:string)
     {
-        await expect(this.Java_enroll_value1).toHaveText("2207")
-        await expect(this.Java_enroll_value2).toHaveText("2667")
+        await expect(this.Java_enroll_value1).toHaveText(enroll1)
+        await expect(this.Java_enroll_value2).toHaveText(enroll2)
     }
 
  
     //PYTHON COURSES VERIFICATION
 
-    async Verify_the_courses_are_sorted_by_Python_ID()
+    async Verify_the_courses_are_sorted_by_Python_ID(id1:string, id2:string)
     {
-        await expect(this.Python_first_id_column).toHaveText("4824578")
-        await expect(this.Python_second_id_column).toHaveText("5393658")
+        await expect(this.Python_first_id_column).toHaveText(id1)
+        await expect(this.Python_second_id_column).toHaveText(id2)
     }
 
-    async Verify_the_courses_are_sorted_by_Python_course_name()
+    async Verify_the_courses_are_sorted_by_Python_course_name(name1:string, name2:string)
     {
-        await expect(this.Python_course_name1).toHaveText("Python for Testers")
-        await expect(this.Python_course_name2).toHaveText("Selenium with Python")
+        await expect(this.Python_course_name1).toHaveText(name1)
+        await expect(this.Python_course_name2).toHaveText(name2)
     }
 
-    async Verify_the_courses_are_sorted_by_Python_Language_only()
+    async Verify_the_courses_are_sorted_by_Python_Language_only(language1:string, language2:string)
     {
-        await expect(this.Language_value1).toHaveText("Python")
-        await expect(this.Language_value2).toHaveText("Python")
-    }
-    
-    async Verify_the_courses_are_sorted_by_Python_Level_only(level1:string, level2:string)
-    {
-        await expect(this.Level_column1).toHaveText(level1)
-        await expect(this.Level_column2).toHaveText(level2)
+        await expect(this.Language_value1).toHaveText(language1)
+        await expect(this.Language_value2).toHaveText(language2)
     }
 
-    async Verify_the_courses_are_sorted_by_Python_Enrollments_only()
+    async Verify_the_courses_are_sorted_by_Python_Enrollments_only(enrollment1:string, enrollment2:string)
     {
-        await expect(this.Python_enroll_column1).toHaveText("1365")
-        await expect(this.Python_enroll_column2).toHaveText("10705")
+        await expect(this.Python_enroll_column1).toHaveText(enrollment1)
+        await expect(this.Python_enroll_column2).toHaveText(enrollment2)
     }
 
-    async Verify_the_courses_are_sorted_by_ID_for_intermediate_advanced_level_courses()
+    async Verify_the_courses_are_sorted_by_ID_for_intermediate_advanced_level_courses(text:string)
     {
-        await expect(this.No_matching_courses_message).toHaveText("No matching courses.")
+        await expect(this.No_matching_courses_message).toHaveText(text)
     }
 
 }

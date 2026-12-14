@@ -22,8 +22,7 @@ export class List_items_Page
       this.Row2_edit_button = page.locator("//div[@id='row2']//button[@id='edit_btn']")
       this.Row2_remove_button = page.locator("//button[@id='remove_btn']")
       this.Add_item_message = page.getByText("Row 2 was saved")
-      this.Remove_item_message = page.getByText("Row 2 was removed")
-        
+      this.Remove_item_message = page.getByText("Row 2 was removed")      
 
    }
 
